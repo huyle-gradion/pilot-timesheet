@@ -396,21 +396,20 @@ Never write before the day is reconciled; never plan from an unsaved draft.
 
 ## Readiness
 
-- Verified: Linux hermetic workflows and actual macOS native migration,
-  local Pi logging, confirm/save/cancel, saved-versus-staged restart, edit/cancel,
-  reload, normal shutdown and lock release. The Darwin runner result was supplied
-  by the owner; its remote capsule was not independently downloaded here.
-- For the `next`/daily-workflow integration, the parent baseline passed all Go
-  tests on Linux; macOS was **not run** for this change.
-- The former pinned Pi launcher's bundled Undici advisory exposure is no longer
-  shipped: `pi/` and its lockfile were removed in `0.2.0-dev.10`, so
-  [R6 / issue #137](https://github.com/huyle-gradion/pilot-timesheet/issues/137)
-  is resolved by removal rather than by a patched bundle.
-- **Not verified:** live accounts/credentials, authenticated model/subscription
-  readiness or real Gradion submission. Local logging does not require a model
-  request; remote submission still requires an exact human-approved plan.
-- `durability_uncertain` UI behavior remains source-reviewed plus accepted
-  backend coverage, not a newly TUI-fault-proven case.
+Last reviewed 2026-11-30.
+
+| Item | Status | Evidence |
+| --- | --- | --- |
+| Daily logging on macOS | Verified | Owner runs of `timesheet log` |
+| Daily logging on Linux | Verified | Owner runs; hermetic Go suite on Linux |
+| Driven from pi, pig, Claude Code and omp | Verified | Owner runs through the bundled skill |
+| Native macOS migration and TUI lifecycle (confirm/save/cancel, restart, reload, shutdown, lock release) | Verified | Owner-supplied Darwin runner result |
+| Real Gradion submission with a live account | Not verified | [#313](https://github.com/huyle-gradion/pilot-timesheet/issues/313) |
+| Judge as the recommended way to answer judgments | Not verified | [#271](https://github.com/huyle-gradion/pilot-timesheet/issues/271) |
+| `durability_uncertain` TUI behavior | Partly verified | Source review and backend tests; no TUI fault injection |
+
+Local logging needs no model request. A remote submission always needs an exact
+human-approved plan. Earlier readiness history is in the [changelog](CHANGELOG.md).
 
 ## Contributing
 
