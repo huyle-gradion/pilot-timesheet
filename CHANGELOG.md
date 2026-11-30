@@ -26,6 +26,15 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   and macOS for every pull request and push to `main` (#312). Running the suite
   on macOS surfaced a test that compared the test binary's path without
   resolving `/var` → `/private/var`; it now uses the same resolver as `next`.
+- `scripts/tokens.py` counts only the user turns that run the timesheet binary
+  (#311). It charged a whole agent session once the session invoked the binary,
+  so a coding session that also logged the day reported all of its
+  development tokens; one 2026-11-10 Claude session dropped from 1,204,689 to
+  57,918 billed tokens on re-import. A turn runs from one user prompt to the
+  next; tool results and Claude subagent prompts stay inside it. Re-importing a
+  transcript replaces all of its earlier rows, so days that no longer count
+  disappear. omp sessions are now imported from `~/.omp/agent/sessions`
+  (`--omp-dir` overrides it).
 
 ## 0.5.0
 

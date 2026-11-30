@@ -202,8 +202,9 @@ The binary reports its own usage: every `log` report that used the judge carries
 day folder, and `judge.tokens_csv` appends one row per run to a local
 `benchmarks/tokens.csv` (git-ignored; token data is personal). The skill no
 longer scrapes agent session stores. `scripts/tokens.py` stays only to import
-usage from historical agent sessions into the same file; it keeps the rows the
-binary wrote.
+usage from historical Claude, pi, pig and omp sessions into the same file. It
+counts only the user turns that run the timesheet binary, not the rest of the
+session, and it keeps the rows the binary wrote.
 
 A judge call is retried at most once. A reply that does not validate is sent
 back with a one-line note of what was wrong. A transient backend failure
