@@ -404,7 +404,7 @@ Last reviewed 2026-11-30.
 | Daily logging on Linux | Verified | Owner runs; hermetic Go suite on Linux |
 | Driven from pi, pig, Claude Code and omp | Verified | Owner runs through the bundled skill |
 | Native macOS migration and TUI lifecycle (confirm/save/cancel, restart, reload, shutdown, lock release) | Verified | Owner-supplied Darwin runner result |
-| Real Gradion submission with a live account | Not verified | [#313](https://github.com/huyle-gradion/pilot-timesheet/issues/313) |
+| Real Gradion submission with a live account | Verified | 14 days submitted from macOS, 2026-10-20 to 2026-11-27: 81 writes confirmed by read-back; 2 uncertain writes resolved as not applied, then resubmitted ([#313](https://github.com/huyle-gradion/pilot-timesheet/issues/313)) |
 | Judge as the recommended way to answer judgments | Not verified | [#271](https://github.com/huyle-gradion/pilot-timesheet/issues/271) |
 | `durability_uncertain` TUI behavior | Partly verified | Source review and backend tests; no TUI fault injection |
 
