@@ -22,6 +22,10 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   skill marker only knew the retired verbs (`next`, `run`, `collect`, …), so
   every Claude, Pi or pig session that ran `timesheet log` or
   `timesheet submit --chat` since #262 was silently skipped.
+- CI runs vet, the Go tests, the build and the token importer tests on Linux
+  and macOS for every pull request and push to `main` (#312). Running the suite
+  on macOS surfaced a test that compared the test binary's path without
+  resolving `/var` → `/private/var`; it now uses the same resolver as `next`.
 
 ## 0.5.0
 
