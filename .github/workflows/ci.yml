@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet
+        run: go vet ./...
+      - name: test
+        run: go test ./...
+      - name: build
+        run: go build -trimpath -o bin/timesheet ./cmd/timesheet && bin/timesheet version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: token importer tests
+        working-directory: scripts
+        run: |
+          mkdir -p /tmp/opencode
+          python3 -m unittest test_tokens test_token_sources

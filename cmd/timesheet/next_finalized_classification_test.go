@@ -88,7 +88,7 @@ func TestNextFinalizedClassificationProgressesToHumanGates(t *testing.T) {
 	if step.State != stateAction || step.Step != "classify" || step.Action == nil {
 		t.Fatalf("next after bound answer = %+v, want executable classify", step)
 	}
-	exe, err := os.Executable()
+	exe, err := absoluteExecutable()
 	if err != nil {
 		t.Fatal(err)
 	}
