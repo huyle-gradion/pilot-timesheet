@@ -5,15 +5,16 @@
 # ///
 """Capture observed timesheet tokens locally. Run with python3 scripts/tokens.py.
 
-Pi and pig use message.usage input/output/cacheRead/cacheWrite. Claude uses
-message.usage input_tokens/output_tokens/cache_*_input_tokens. Runtime-prefixed
-CSV rows are refreshed, not appended twice. No transcript text leaves the reader.
-These are observed session totals, not isolated judgment cost or performance.
+Pi, pig and omp use message.usage input/output/cacheRead/cacheWrite. Claude uses
+message.usage input_tokens/output_tokens/cache_*_input_tokens. Only the user
+turns that invoke the timesheet binary are counted: a turn runs from one user
+prompt to the next, so unrelated work in the same session is left out.
+Runtime-prefixed CSV rows are refreshed, not appended twice. No transcript text
+leaves the reader. These are observed turn totals, not isolated judgment cost.
 """
 
 import argparse
 import csv
-from dataclasses import dataclass
 from datetime import date
 import json
 import os
@@ -45,12 +46,6 @@ class TokenRow(TypedDict):
     total_tokens: str
 
 
-@dataclass(frozen=True, slots=True)
-class SessionUsage:
-    is_skill: bool
-    days: dict[str, list[int]]
-
-
 def has_invocation(record: JSONValue) -> bool:
     if isinstance(record, list):
         return any(has_invocation(item) for item in record)
@@ -66,9 +61,34 @@ def has_invocation(record: JSONValue) -> bool:
     )
 
 
-def scan_session(path: Path) -> SessionUsage:
-    is_skill = False
+def is_prompt(record: dict[str, JSONValue], message: dict[str, JSONValue]) -> bool:
+    """A user prompt starts a turn; tool results and subagent prompts do not."""
+    if message.get("role") != "user" or record.get("isSidechain") is True:
+        return False
+    content = message.get("content")
+    if isinstance(content, str):
+        return bool(content.strip())
+    if not isinstance(content, list) or not content:
+        return False
+    return not any(
+        isinstance(item, dict) and item.get("type") == "tool_result" for item in content
+    )
+
+
+def scan_session(path: Path) -> dict[str, list[int]]:
+    """Usage per day, summed over the turns that invoke the timesheet binary."""
     per_day: dict[str, list[int]] = {}
+    turn: dict[str, list[int]] = {}
+    turn_invokes = False
+
+    def close_turn() -> None:
+        if not turn_invokes:
+            return
+        for day, values in turn.items():
+            agg = per_day.setdefault(day, [0, 0, 0])
+            for index, value in enumerate(values):
+                agg[index] += value
+
     session_date = None
     with path.open(encoding="utf-8", errors="replace") as stream:
         for line in stream:
@@ -81,7 +101,10 @@ def scan_session(path: Path) -> SessionUsage:
             message = record.get("message")
             if not isinstance(message, dict):
                 message = {}
-            is_skill = is_skill or has_invocation(message.get("content", []))
+            if is_prompt(record, message):
+                close_turn()
+                turn, turn_invokes = {}, False
+            turn_invokes = turn_invokes or has_invocation(message.get("content", []))
             ts = record.get("timestamp")
             try:
                 day = (
@@ -106,10 +129,11 @@ def scan_session(path: Path) -> SessionUsage:
                 tokens.get("output_tokens", tokens.get("output", 0)),
                 sum(tokens.get(key, 0) for key in USAGE_KEYS[4:]),
             ]
-            agg = per_day.setdefault(day, [0, 0, 0])
+            agg = turn.setdefault(day, [0, 0, 0])
             for index, value in enumerate(values):
                 agg[index] += value
-    return SessionUsage(is_skill, per_day)
+    close_turn()
+    return per_day
 
 
 def expand_home(path: str) -> Path:
@@ -155,6 +179,11 @@ def main() -> int:
         "--pig-dir",
         help="override pig environment/default stores and the legacy fallback",
     )
+    parser.add_argument(
+        "--omp-dir",
+        default=str(Path.home() / ".omp/agent/sessions"),
+        help="omp session store",
+    )
     parser.add_argument("--out", default=str(REPO / "benchmarks/tokens.csv"))
     parser.add_argument(
         "--rows", choices=("newest", "all", "none"), default="newest",
@@ -164,6 +193,7 @@ def main() -> int:
     sources = [
         ("claude", Path(args.claude_dir) / "projects"),
         ("pi", Path(args.pi_dir)),
+        ("omp", Path(args.omp_dir)),
     ]
     sources.extend(
         ("pig", root)
@@ -196,21 +226,18 @@ def main() -> int:
             else next(iter(runtimes))
         )
         try:
-            session = scan_session(path)
+            days = scan_session(path)
         except OSError:
             print("tokens.py: unreadable transcript skipped", file=sys.stderr)
             continue
-        if not session.is_skill:
-            continue
-        for day, values in session.days.items():
-            if (
-                runtimes <= {"pi", "pig"}
-                and (day, f"pi+pig-shared:{path.stem}") in rows
-            ):
-                runtime = "pi+pig-shared"
-            session_id = f"{runtime}:{path.stem}"
-            for producer in runtimes:
-                rows.pop((day, f"{producer}:{path.stem}"), None)
+        shared = f"pi+pig-shared:{path.stem}"
+        if runtimes <= {"pi", "pig"} and any(key[1] == shared for key in rows):
+            runtime = "pi+pig-shared"
+        session_id = f"{runtime}:{path.stem}"
+        own = {f"{producer}:{path.stem}" for producer in runtimes} | {session_id}
+        for key in [key for key in rows if key[1] in own]:
+            del rows[key]
+        for day, values in days.items():
             rows[day, session_id] = TokenRow(
                 date=day,
                 session_id=session_id,

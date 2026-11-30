@@ -231,6 +231,76 @@ class CaptureTests(CaptureFixture):
         self.assertNotIn("total=", result.stdout)
         self.assertEqual(len(self.rows()), 1)
 
+    def write_records(self, path, records):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("".join(json.dumps(record) + "\n" for record in records))
+
+    @staticmethod
+    def usage(tokens, stamp="2026-10-20T09:00:00Z"):
+        return {"timestamp": stamp, "message": {"role": "assistant", "usage": tokens}}
+
+    @staticmethod
+    def call(command):
+        return {"message": {"role": "assistant", "content": [
+            {"type": "toolCall", "name": "bash", "arguments": {"command": command}}
+        ]}}
+
+    def test_only_turns_that_invoke_the_binary_are_counted(self):
+        self.write_records(self.home / ".pi/agent/sessions/mixed.jsonl", [
+            {"message": {"role": "user", "content": [{"type": "text", "text": "refactor"}]}},
+            self.usage({"input": 500, "output": 500}),
+            {"message": {"role": "user", "content": [{"type": "text", "text": "log today"}]}},
+            self.call("timesheet log"),
+            {"message": {"role": "toolResult", "content": [{"type": "text", "text": "{}"}]}},
+            self.usage({"input": 7, "output": 3}),
+            {"message": {"role": "user", "content": "now fix the tests"}},
+            self.usage({"input": 900, "output": 900}),
+        ])
+        self.capture()
+        self.assertEqual([r["total_tokens"] for r in self.rows()], ["10"])
+
+    def test_claude_tool_results_and_sidechains_stay_inside_the_turn(self):
+        self.write_records(self.home / ".claude/projects/repo/s.jsonl", [
+            {"message": {"role": "user", "content": "log today"}},
+            {"message": {"role": "assistant", "content": [
+                {"type": "tool_use", "name": "Bash", "input": {"command": "timesheet log"}}
+            ]}},
+            {"message": {"role": "user", "content": [
+                {"type": "tool_result", "content": "{}"}, {"type": "text", "text": "note"}
+            ]}},
+            {"isSidechain": True, "message": {"role": "user", "content": "subagent task"}},
+            self.usage({"input_tokens": 4, "output_tokens": 2}),
+            {"message": {"role": "user", "content": "unrelated"}},
+            self.usage({"input_tokens": 800}),
+        ])
+        self.capture()
+        self.assertEqual([r["total_tokens"] for r in self.rows()], ["6"])
+
+    def test_omp_sessions_are_imported_from_the_default_store(self):
+        self.transcript(
+            self.home / ".omp/agent/sessions/-repo/omp.jsonl",
+            {"input": 5, "output": 2, "cacheRead": 1},
+            "timesheet log",
+        )
+        self.capture()
+        self.assertEqual(
+            [(r["session_id"], r["total_tokens"]) for r in self.rows()],
+            [("omp:omp", "8")],
+        )
+
+    def test_rescan_drops_rows_from_days_no_longer_counted(self):
+        self.out.write_text(
+            "date,session_id,input_tokens,output_tokens,cache_tokens,total_tokens\n"
+            "2026-10-19,pi:pi,999,0,0,999\n"
+            "2026-10-20,pi:pi,999,0,0,999\n"
+        )
+        self.transcript(self.home / ".pi/agent/sessions/pi.jsonl", {"input": 4})
+        self.capture()
+        self.assertEqual(
+            [(r["date"], r["total_tokens"]) for r in self.rows()],
+            [("2026-10-20", "4")],
+        )
+
     def test_skill_marker_matches_the_documented_next_do_invocations(self):
         script = ROOT / "scripts" / "tokens.py"
         spec = importlib.util.spec_from_file_location("tokens_under_test", script)
