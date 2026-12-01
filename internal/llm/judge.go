@@ -84,6 +84,7 @@ func compactJSON(v any) string {
 type describeBlock struct {
 	BlockID          string   `json:"block_id"`
 	Kind             string   `json:"kind"`
+	MaxRunes         int      `json:"max_runes"`
 	Title            string   `json:"title,omitempty"`
 	Topics           []string `json:"topics,omitempty"`
 	PRs              []string `json:"prs,omitempty"`
@@ -103,9 +104,8 @@ func proseLimit(b timesheet.DraftBlock) int {
 
 func DescribePrompt(d timesheet.Draft, backend Backend) (Prompt, error) {
 	blocks := make([]describeBlock, 0, len(d.Blocks))
-	limit := maxDescriptionRunes
 	for _, b := range d.Blocks {
-		db := describeBlock{BlockID: b.BlockID, Kind: b.Kind, Title: clip(b.Title, MaxTitleRunes), OutsideWorkHours: b.OutsideWorkHours}
+		db := describeBlock{BlockID: b.BlockID, Kind: b.Kind, MaxRunes: proseLimit(b), Title: clip(b.Title, MaxTitleRunes), OutsideWorkHours: b.OutsideWorkHours}
 		for i, t := range b.TopicCandidates {
 			if i == MaxTopics {
 				break
@@ -119,11 +119,8 @@ func DescribePrompt(d timesheet.Draft, backend Backend) (Prompt, error) {
 			db.PRs = append(db.PRs, clip(pr, MaxTopicRunes))
 		}
 		blocks = append(blocks, db)
-		if l := proseLimit(b); l < limit {
-			limit = l
-		}
 	}
-	return render("descriptions", map[string]any{"Input": compactJSON(blocks), "MaxRunes": limit}, backend)
+	return render("descriptions", map[string]any{"Input": compactJSON(blocks)}, backend)
 }
 
 // ParseDescriptions validates a reply against the draft: every block answered

@@ -2,6 +2,7 @@ package llm
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"io"
@@ -180,8 +181,34 @@ func TestPromptKeyBindsBackendAndContent(t *testing.T) {
 	b, _ := DescribePrompt(d, OpenAIBackend{BaseURL: "http://x", Model: "m"})
 	d.Blocks[1].Title = "Changed"
 	c, _ := DescribePrompt(d, &fakeBackend{})
-	if a.Key == b.Key || a.Key == c.Key || !strings.HasPrefix(a.Text, "prompt: block_descriptions v1") {
+	if a.Key == b.Key || a.Key == c.Key || !strings.HasPrefix(a.Text, "prompt: block_descriptions v2") {
 		t.Fatalf("keys %s %s %s; text %q", a.Key, b.Key, c.Key, a.Text[:40])
+	}
+}
+
+// One block with a long pull-request list must not shrink the prose budget of
+// the other blocks: each block carries its own limit (#287).
+func TestDescribePromptGivesEachBlockItsOwnProseLimit(t *testing.T) {
+	d := syntheticDraft()
+	d.Blocks[0].PRsInline = "PRs: acme/api: " + strings.Repeat("#123, ", 70)
+	p, err := DescribePrompt(d, &fakeBackend{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, input, _ := strings.Cut(p.Text, "Blocks:\n")
+	var blocks []struct {
+		BlockID  string `json:"block_id"`
+		MaxRunes int    `json:"max_runes"`
+	}
+	if err := json.Unmarshal([]byte(input), &blocks); err != nil {
+		t.Fatalf("blocks input: %v\n%s", err, input)
+	}
+	got := map[string]int{}
+	for _, b := range blocks {
+		got[b.BlockID] = b.MaxRunes
+	}
+	if got["b1"] != proseLimit(d.Blocks[0]) || got["b1"] >= maxDescriptionRunes || got["b2"] != maxDescriptionRunes {
+		t.Fatalf("max_runes = %v, want b1 = %d (clipped by its PR list) and b2 = %d", got, proseLimit(d.Blocks[0]), maxDescriptionRunes)
 	}
 }
 
@@ -248,7 +275,7 @@ func TestPromptKeysOfShippedTemplatesAreStable(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if want := "25aed7aced6e6de9c9c7a1b9fd9b61e523d178f9f9d8362da7a4706f0f3f0c97"; d.Key != want {
+	if want := "849097fc003b2488f134670fc791566dc5c0ca6b0818ef604d4efd7089b1d01e"; d.Key != want {
 		t.Errorf("descriptions key = %s, want %s", d.Key, want)
 	}
 	if want := "1bd8c39a5eed4914b935984b254c1fb27f722ee4558adcc76d0845b542de86a1"; c.Key != want {
