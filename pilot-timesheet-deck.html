@@ -183,7 +183,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 
 <!-- 01 TITLE -->
 <section class="slide" data-title="Title">
-  <div class="top" data-r><span class="n">Pilot Timesheet</span><span class="rule"></span><span>Project review · v0.6.1</span></div>
+  <div class="top" data-r><span class="n">Pilot Timesheet</span><span class="rule"></span><span>Project review · v0.7.0</span></div>
   <h1 data-r style="--d:.08s;margin-top:70px">Evidence<br>is not <span class="acc">time.</span></h1>
   <p class="lede" data-r style="--d:.2s">One Go binary turns a day of commits, pull requests and meetings into a timesheet a human approves before anything is written.</p>
   <div data-r style="--d:.3s;margin-top:44px">
@@ -229,15 +229,15 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 <!-- 04 AT A GLANCE -->
 <section class="slide" data-title="At a glance">
   <div class="top" data-r><span class="n">02</span><span>At a glance</span><span class="rule"></span></div>
-  <h2 data-r style="--d:.06s">56 days from first commit<br>to <span class="acc">v0.6.1</span>.</h2>
+  <h2 data-r style="--d:.06s">56 days from first commit<br>to <span class="acc">v0.7.0</span>.</h2>
   <div class="stats" data-r style="--d:.16s;grid-template-columns:repeat(4,1fr);margin-top:48px">
-    <div class="stat"><div class="v" data-count="405">0</div><div class="l">commits</div><div class="s">Oct 6 → Dec 1</div></div>
-    <div class="stat"><div class="v" data-count="186">0</div><div class="l">PRs merged</div><div class="s">5 closed unmerged</div></div>
-    <div class="stat"><div class="v" data-count="136">0</div><div class="l">issues closed</div><div class="s">5 still open</div></div>
+    <div class="stat"><div class="v" data-count="410">0</div><div class="l">commits</div><div class="s">Oct 6 → Dec 1</div></div>
+    <div class="stat"><div class="v" data-count="191">0</div><div class="l">PRs merged</div><div class="s">5 closed unmerged</div></div>
+    <div class="stat"><div class="v" data-count="140">0</div><div class="l">issues closed</div><div class="s">2 still open</div></div>
     <div class="stat"><div class="v" data-count="12">0</div><div class="l">ADRs</div><div class="s">0005 set the direction</div></div>
-    <div class="stat"><div class="v" data-count="27.4" data-dec="1">0<small>k</small></div><div class="l">lines of Go</div><div class="s">production, excl. tests</div></div>
-    <div class="stat"><div class="v" data-count="29.0" data-dec="1">0<small>k</small></div><div class="l">lines of tests</div><div class="s">1.06 test lines per line of code</div></div>
-    <div class="stat"><div class="v" data-count="725">0</div><div class="l">test functions</div><div class="s">across 110 Go test files, plus 23 importer tests</div></div>
+    <div class="stat"><div class="v" data-count="27.5" data-dec="1">0<small>k</small></div><div class="l">lines of Go</div><div class="s">production, excl. tests</div></div>
+    <div class="stat"><div class="v" data-count="29.1" data-dec="1">0<small>k</small></div><div class="l">lines of tests</div><div class="s">1.06 test lines per line of code</div></div>
+    <div class="stat"><div class="v" data-count="728">0</div><div class="l">test functions</div><div class="s">across 110 Go test files, plus 23 importer tests</div></div>
     <div class="stat"><div class="v" data-count="1">0</div><div class="l">binary</div><div class="s">owns accounting, validation, persistence</div></div>
   </div>
   <div class="foot"><span>git log · gh pr/issue list · wc -l (archive/ excluded)</span><span>04</span></div>
@@ -246,7 +246,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 <!-- 05 BUILD TIMELINE -->
 <section class="slide" data-title="Build timeline">
   <div class="top" data-r><span class="n">02</span><span>At a glance</span><span class="rule"></span></div>
-  <h2 data-r style="--d:.06s">Direction set on day 4. <span class="m">v0.6.1 on day 56.</span></h2>
+  <h2 data-r style="--d:.06s">Direction set on day 4. <span class="m">v0.7.0 on day 56.</span></h2>
   <div class="panel" data-r style="--d:.16s;margin-top:36px;padding:26px 28px 14px">
     <div style="display:flex;justify-content:space-between;align-items:baseline">
       <div class="cap">Commits per day · ADRs and releases marked</div>
@@ -290,7 +290,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
     </div>
     <div class="step">→</div>
     <div class="col">
-      <div class="ver">v0.3.0 → v0.6.1 · Nov 11 – Dec 1</div>
+      <div class="ver">v0.3.0 → v0.7.0 · Nov 11 – Dec 1</div>
       <div class="ttl">Same shape, hardened</div>
       <div class="box">State schema 4: no local project<small>ADR 0012 · overnight carry, ADR 0011</small></div>
       <div class="box judge">Judge measured and accounted<small>eval golden days · harness token counts</small></div>
@@ -318,6 +318,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
         <tr><td>0.5.0</td><td class="d">Nov 11</td><td>Exact token counts from the harness; cache kept out of the cap</td><td class="e">#286</td></tr>
         <tr><td>0.6.0</td><td class="d">Dec 1</td><td>Busy GitHub days stop asking; CI; token history you can trust</td><td class="e">Nov 24 · 26 re-runs · #309 #312</td></tr>
         <tr><td>0.6.1</td><td class="d">Dec 1</td><td>Two <span class="mono">init</span> runs at once no longer collide on a temporary file</td><td class="e">#330 · 500 runs: 4 → 0 failures</td></tr>
+        <tr><td>0.7.0</td><td class="d">Dec 1</td><td>Judge recommended for descriptions; a prose budget per block</td><td class="e">eval 0.53–0.57 · #271 #287</td></tr>
       </tbody>
     </table>
     <div class="panel" data-r style="--d:.22s;padding:22px 24px 12px">
@@ -482,7 +483,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
   <table data-r style="--d:.24s;margin-top:34px">
     <thead><tr><th style="width:30%">Not yet</th><th>Why it waits</th><th style="width:16%">Status</th></tr></thead>
     <tbody>
-      <tr><td>Judge as the default</td><td>Binary-answered judgments wait on the golden-day eval threshold (<span class="mono">timesheet eval</span>).</td><td><span class="pill amber">pending · #271</span></td></tr>
+      <tr><td>Judge for classifications</td><td>The descriptions judge passed the golden-day eval (similarity 0.53–0.57, bar 0.5). Classifications stay unmeasured: the configured default answers first.</td><td><span class="pill mut">unmeasured</span></td></tr>
       <tr><td>Split the largest files</td><td>Five core files sit near 2,000 lines; submission code deserves its own unit.</td><td><span class="pill mut">triage · #315</span></td></tr>
       <tr><td>Human-path polish</td><td>Smoother flows for <span class="mono">stage --revise</span>, reconcile and resolve.</td><td><span class="pill mut">planned</span></td></tr>
     </tbody>
@@ -501,7 +502,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
   </div>
   <div class="row" data-r style="--d:.32s;margin-top:56px">
     <span class="chip">github.com/huyle-gradion/pilot-timesheet</span>
-    <span class="chip">v0.6.1 · schema 4</span>
+    <span class="chip">v0.7.0 · schema 4</span>
     <span class="chip">macOS · Linux</span>
     <span class="chip">pi · pig · Claude Code · omp</span>
     <span class="chip">MIT</span>
@@ -605,11 +606,11 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 
   /* ---------- 05 commits per day ---------- */
   {
-    const counts={'10-06':1,'10-08':9,'10-09':4,'10-10':57,'10-11':28,'10-12':22,'10-13':23,'10-14':39,'10-15':14,'10-16':2,'10-20':22,'10-21':18,'10-22':3,'10-23':2,'10-24':13,'10-25':42,'10-26':28,'10-27':2,'10-29':16,'10-30':1,'10-31':2,'11-05':1,'11-10':9,'11-11':35,'11-30':3,'12-01':9};
+    const counts={'10-06':1,'10-08':9,'10-09':4,'10-10':57,'10-11':28,'10-12':22,'10-13':23,'10-14':39,'10-15':14,'10-16':2,'10-20':22,'10-21':18,'10-22':3,'10-23':2,'10-24':13,'10-25':42,'10-26':28,'10-27':2,'10-29':16,'10-30':1,'10-31':2,'11-05':1,'11-10':9,'11-11':35,'11-30':3,'12-01':14};
     const days=[]; const d=new Date(Date.UTC(2026,9,6));
     while(d<=new Date(Date.UTC(2026,11,1))){ days.push(`${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`); d.setUTCDate(d.getUTCDate()+1); }
     const adr={'10-09':['0005'],'10-11':['0006','0007'],'10-13':['0001–4'],'10-25':['0008'],'10-29':['0009'],'11-10':['0010'],'11-11':['0011','0012']};
-    const rel={'10-24':'v0.1.0','10-29':'0.2.0-dev.8','11-11':'v0.2 → v0.5','12-01':'v0.6.0 · v0.6.1'};
+    const rel={'10-24':'v0.1.0','10-29':'0.2.0-dev.8','11-11':'v0.2 → v0.5','12-01':'v0.6.0 → v0.7.0'};
     const releaseDay=k=>k==='11-11'||k==='12-01';
     const W=1366,H=490,pl=40,pr=10,top=96,bot=44, iw=W-pl-pr, ih=H-top-bot, step=iw/days.length, bw=step*.62, max=60;
     const y=v=>H-bot-v/max*ih;
@@ -743,7 +744,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 
   /* ---------- lines of Go per release ---------- */
   {
-    const R=[['0.1.0',13664,5424],['0.2.0',27528,25007],['0.3.0',28924,27171],['0.4.0',27237,28187],['0.5.0',27410,28544],['0.6.0',27433,28969],['0.6.1',27432,28969]];
+    const R=[['0.1.0',13664,5424],['0.2.0',27528,25007],['0.3.0',28924,27171],['0.4.0',27237,28187],['0.5.0',27410,28544],['0.6.0',27433,28969],['0.6.1',27432,28969],['0.7.0',27474,29058]];
     const W=312,H=330,pl=34,top=24,bot=30,ih=H-top-bot,max=30000,gw=(W-pl)/R.length,bw=gw*.32;
     const y=v=>top+ih-v/max*ih;
     let s='';
@@ -752,7 +753,7 @@ table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
       const x=pl+i*gw+gw*.14;
       s+=`<rect class="grow" style="--d:${(.3+i*.06).toFixed(2)}s" x="${x.toFixed(1)}" y="${y(p).toFixed(1)}" width="${bw.toFixed(1)}" height="${(top+ih-y(p)).toFixed(1)}" rx="2" fill="${C.fg2}" opacity=".8"><title>${v}: ${p.toLocaleString('en-US')} production lines</title></rect>`;
       s+=`<rect class="grow" style="--d:${(.34+i*.06).toFixed(2)}s" x="${(x+bw+2).toFixed(1)}" y="${y(t).toFixed(1)}" width="${bw.toFixed(1)}" height="${(top+ih-y(t)).toFixed(1)}" rx="2" fill="${C.ok}" opacity=".9"><title>${v}: ${t.toLocaleString('en-US')} test lines</title></rect>`;
-      s+=T(x+bw+1,H-bot+18,v,{'text-anchor':'middle',fill:C.faint,'font-size':10.5});
+      s+=T(x+bw+1,H-bot+18,v.replace(/\.0$/,''),{'text-anchor':'middle',fill:C.faint,'font-size':10});
     });
     $('loc').innerHTML=s;
   }
