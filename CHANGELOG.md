@@ -35,6 +35,12 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   transcript replaces all of its earlier rows, so days that no longer count
   disappear. omp sessions are now imported from `~/.omp/agent/sessions`
   (`--omp-dir` overrides it).
+- `scripts/tokens.py` credits a timesheet turn to the day it logged, not the
+  day the session ran (#320). Days caught up in one sitting each get their
+  own row: eight days logged on 2026-11-29 now land on 2026-11-17 to
+  2026-11-27. A turn's explicit `--date` (or `--date=`) decides; a turn that
+  logs several dates splits its tokens evenly, with totals unchanged; a turn
+  without a valid date keeps the day it ran.
 
 ## 0.5.0
 

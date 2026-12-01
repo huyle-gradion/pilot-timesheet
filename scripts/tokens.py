@@ -8,7 +8,8 @@
 Pi, pig and omp use message.usage input/output/cacheRead/cacheWrite. Claude uses
 message.usage input_tokens/output_tokens/cache_*_input_tokens. Only the user
 turns that invoke the timesheet binary are counted: a turn runs from one user
-prompt to the next, so unrelated work in the same session is left out.
+prompt to the next, so unrelated work in the same session is left out. A turn
+is credited to the day it logged (its --date), else to the day it ran.
 Runtime-prefixed CSV rows are refreshed, not appended twice. No transcript text
 leaves the reader. These are observed turn totals, not isolated judgment cost.
 """
@@ -28,6 +29,7 @@ SKILL_MARKER: Final = re.compile(
     r'(?:^|[;&|\n])\s*["\']?(?:[^\n"\']*/timesheet|timesheet|\$TS_BINARY)["\']?\s+'
     r"(?:log|submit|next|collect|draft|run|record|status|agent-submit)\b"
 )
+LOGGED_DATE: Final = re.compile(r"--date(?:=|\s+)[\"']?(\d{4}-\d{2}-\d{2})\b")
 FIELDS: Final = ("date", "session_id", "input_tokens", "output_tokens", "cache_tokens", "total_tokens")
 REPO: Final = Path(__file__).resolve().parents[1]
 JSONValue: TypeAlias = None | bool | int | float | str | list["JSONValue"] | dict[str, "JSONValue"]
@@ -46,19 +48,32 @@ class TokenRow(TypedDict):
     total_tokens: str
 
 
-def has_invocation(record: JSONValue) -> bool:
+def collect_invocations(record: JSONValue, out: list[str]) -> None:
+    """Append every command string in record that invokes the timesheet binary."""
     if isinstance(record, list):
-        return any(has_invocation(item) for item in record)
+        for item in record:
+            collect_invocations(item, out)
+        return
     if not isinstance(record, dict):
-        return False
+        return
     command = record.get("command")
     if isinstance(command, str) and SKILL_MARKER.search(command):
-        return True
-    return any(
-        has_invocation(value)
-        for value in record.values()
-        if isinstance(value, (dict, list))
-    )
+        out.append(command)
+    for value in record.values():
+        if isinstance(value, (dict, list)):
+            collect_invocations(value, out)
+
+
+def logged_dates(commands: list[str]) -> list[str]:
+    """The valid explicit --date values a turn's timesheet commands logged."""
+    dates = set()
+    for command in commands:
+        for value in LOGGED_DATE.findall(command):
+            try:
+                dates.add(date.fromisoformat(value).isoformat())
+            except ValueError:
+                continue
+    return sorted(dates)
 
 
 def is_prompt(record: dict[str, JSONValue], message: dict[str, JSONValue]) -> bool:
@@ -76,18 +91,35 @@ def is_prompt(record: dict[str, JSONValue], message: dict[str, JSONValue]) -> bo
 
 
 def scan_session(path: Path) -> dict[str, list[int]]:
-    """Usage per day, summed over the turns that invoke the timesheet binary."""
+    """Usage per logged day, summed over the turns that invoke the timesheet binary.
+
+    A turn whose commands carry an explicit --date is credited to those dates,
+    split evenly with the remainder on the earliest; otherwise to the day each
+    usage record was written.
+    """
     per_day: dict[str, list[int]] = {}
     turn: dict[str, list[int]] = {}
-    turn_invokes = False
+    commands: list[str] = []
+
+    def add(day: str, values: list[int]) -> None:
+        agg = per_day.setdefault(day, [0, 0, 0])
+        for index, value in enumerate(values):
+            agg[index] += value
 
     def close_turn() -> None:
-        if not turn_invokes:
+        if not commands:
             return
-        for day, values in turn.items():
-            agg = per_day.setdefault(day, [0, 0, 0])
-            for index, value in enumerate(values):
-                agg[index] += value
+        dates = logged_dates(commands)
+        if not dates:
+            for day, values in turn.items():
+                add(day, values)
+            return
+        totals = [sum(values[index] for values in turn.values()) for index in range(3)]
+        if not any(totals):
+            return
+        shares = [divmod(total, len(dates)) for total in totals]
+        for position, day in enumerate(dates):
+            add(day, [base + (position < rest) for base, rest in shares])
 
     session_date = None
     with path.open(encoding="utf-8", errors="replace") as stream:
@@ -103,8 +135,8 @@ def scan_session(path: Path) -> dict[str, list[int]]:
                 message = {}
             if is_prompt(record, message):
                 close_turn()
-                turn, turn_invokes = {}, False
-            turn_invokes = turn_invokes or has_invocation(message.get("content", []))
+                turn, commands = {}, []
+            collect_invocations(message.get("content", []), commands)
             ts = record.get("timestamp")
             try:
                 day = (
