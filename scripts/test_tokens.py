@@ -357,6 +357,15 @@ class CaptureTests(CaptureFixture):
         self.capture("--skip-session", "pi:a")
         self.assertEqual([r["session_id"] for r in self.rows()], ["pi:b"])
 
+    def test_skip_removes_rows_whose_transcript_is_gone(self):
+        self.out.write_text(
+            "date,session_id,input_tokens,output_tokens,cache_tokens,total_tokens\n"
+            "2026-11-22,pig:gone-test,9,0,0,9\n"
+            "2026-11-22,pig:gone-real,5,0,0,5\n"
+        )
+        self.capture("--skip-session", "gone-test")
+        self.assertEqual([r["session_id"] for r in self.rows()], ["pig:gone-real"])
+
     def test_skill_marker_matches_the_documented_next_do_invocations(self):
         script = ROOT / "scripts" / "tokens.py"
         spec = importlib.util.spec_from_file_location("tokens_under_test", script)

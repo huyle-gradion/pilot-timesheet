@@ -274,7 +274,16 @@ def main() -> int:
                     cache_tokens=row["cache_tokens"],
                     total_tokens=row["total_tokens"],
                 )
-    captured = removed = 0
+
+    def is_skipped(session_id: str) -> bool:
+        if session_id.startswith("timesheet-auto:"):
+            return False
+        return session_id in skipped or session_id.split(":", 1)[-1] in skipped
+
+    stale = [key for key in rows if is_skipped(key[1])]
+    for key in stale:
+        del rows[key]
+    captured, removed = 0, len(stale)
     for path, runtimes in transcripts.values():
         runtime = (
             "+".join(sorted(runtimes)) + "-shared"
@@ -287,9 +296,6 @@ def main() -> int:
         session_id = f"{runtime}:{path.stem}"
         own = {f"{producer}:{path.stem}" for producer in runtimes} | {session_id}
         if path.stem in skipped or own & skipped:
-            for key in [key for key in rows if key[1] in own]:
-                del rows[key]
-                removed += 1
             continue
         try:
             days = scan_session(path)
