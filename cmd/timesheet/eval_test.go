@@ -177,6 +177,33 @@ func TestEvalExportLeavesHistoryDecidedIntervalsOutOfTheJudgment(t *testing.T) {
 	}
 }
 
+func TestEvalExportLeavesDefaultFilledIntervalsOutOfTheJudgment(t *testing.T) {
+	cfg, _ := savedReadyPlan(t)
+	writeSyntheticDraft(t, cfg)
+	writeBoundCandidates(t, cfg)
+	data, err := os.ReadFile(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw map[string]any
+	if err := json.Unmarshal(data, &raw); err != nil {
+		t.Fatal(err)
+	}
+	gradion, ok := raw["gradion"].(map[string]any)
+	if !ok {
+		t.Fatalf("config has no gradion section: %s", data)
+	}
+	gradion["default_classification"] = map[string]string{
+		"catalog_id": "cat-1", "classification_id": "cls-dev", "code": "DEV", "name": "Development", "activity_type": "Engineering",
+	}
+	data, _ = json.Marshal(raw)
+	writeAnswerFile(t, cfg, string(data))
+	r, g := evalExport(t, cfg, filepath.Join(t.TempDir(), "golden.json"))
+	if g.Days[0].Classifications != nil || len(r.Skipped) != 1 || !strings.Contains(r.Skipped[0].Reason, "configured default") {
+		t.Fatalf("days = %+v, skipped = %+v; want the default-filled day left out of the judgment", g.Days, r.Skipped)
+	}
+}
+
 func TestEvalExportOfAnEmptyStoreIsAnEmptyDataset(t *testing.T) {
 	cfg := writeTestConfig(t)
 	r, g := evalExport(t, cfg, filepath.Join(t.TempDir(), "golden.json"))
