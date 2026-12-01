@@ -403,15 +403,16 @@ Never write before the day is reconciled; never plan from an unsaved draft.
 
 ## Readiness
 
-Last reviewed 2026-11-30.
+Last reviewed 2026-12-01.
 
 | Item | Status | Evidence |
 | --- | --- | --- |
-| Daily logging on macOS | Verified | Owner runs of `timesheet log` |
-| Daily logging on Linux | Verified | Owner runs; hermetic Go suite on Linux |
+| Daily logging on macOS | Verified | Owner runs of `timesheet log`; CI runs the Go suite on macOS for every pull request ([#312](https://github.com/huyle-gradion/pilot-timesheet/issues/312)) |
+| Daily logging on Linux | Verified | Owner runs; CI runs the Go suite on Linux for every pull request ([#312](https://github.com/huyle-gradion/pilot-timesheet/issues/312)) |
 | Driven from pi, pig, Claude Code and omp | Verified | Owner runs through the bundled skill |
 | Native macOS migration and TUI lifecycle (confirm/save/cancel, restart, reload, shutdown, lock release) | Verified | Owner-supplied Darwin runner result |
-| Real Gradion submission with a live account | Verified | 14 days submitted from macOS, 2026-10-20 to 2026-11-27: 81 writes confirmed by read-back; 2 uncertain writes resolved as not applied, then resubmitted ([#313](https://github.com/huyle-gradion/pilot-timesheet/issues/313)) |
+| Real Gradion submission with a live account | Verified | 16 days submitted from macOS, 2026-10-20 to 2026-11-30: 89 writes confirmed by read-back; 2 uncertain writes resolved as not applied, then resubmitted ([#313](https://github.com/huyle-gradion/pilot-timesheet/issues/313)) |
+| Incomplete-source acknowledgement from chat | Verified | 2026-11-14 and 2026-11-15 asked to acknowledge an incomplete GitHub source; the owner answered from chat |
 | Judge as the recommended way to answer judgments | Not verified | [#271](https://github.com/huyle-gradion/pilot-timesheet/issues/271) |
 | `durability_uncertain` TUI behavior | Partly verified | Source review and backend tests; no TUI fault injection |
 
