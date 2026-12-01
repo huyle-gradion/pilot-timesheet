@@ -14,7 +14,6 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/huyle-gradion/pilot-timesheet/internal/timesheet"
 )
@@ -38,11 +37,11 @@ func setupTargetExists(path string) (bool, error) {
 // return with nil error means another writer won the final path (EEXIST),
 // which is reported as present.
 func publishSetupFile(dir, leaf string, data []byte) (bool, error) {
-	tmp := filepath.Join(dir, fmt.Sprintf(".%s%s%d-%d", leaf, setupTempMarker, os.Getpid(), time.Now().UnixNano()))
-	file, err := os.OpenFile(tmp, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+	file, err := os.CreateTemp(dir, "."+leaf+setupTempMarker+"*")
 	if err != nil {
 		return false, fmt.Errorf("init: cannot stage %s: %v", filepath.Join(dir, leaf), err)
 	}
+	tmp := file.Name()
 	discard := func() {
 		_ = file.Close()
 		_ = os.Remove(tmp)
