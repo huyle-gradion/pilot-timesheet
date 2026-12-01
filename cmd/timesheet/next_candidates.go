@@ -118,28 +118,16 @@ func prefetchCandidates(h *headlessSession, cfg *timesheet.Config, day string) (
 		}
 	}
 	sort.Strings(ids)
-	refs := map[string]string{}
-	skipped := 0
-	for _, id := range ids {
-		q := candidateQuery(blocks[id])
-		if q == "" {
-			continue
-		}
-		if ref, ok := refs[q]; ok {
-			out.Intervals[id] = ref
-			continue
-		}
-		if len(out.Sets) >= maxCandidateQueries {
-			skipped++
-			continue
-		}
+	reads := 0
+	read := func(q string) (nextCandidateSet, error) {
+		reads++
 		res, err := h.call("classifications", timesheet.Request{Query: q})
 		if err != nil {
-			return candidatesFile{}, "", err
+			return nextCandidateSet{}, err
 		}
 		receipt, ok := res.(timesheet.ClassificationsReceipt)
 		if !ok {
-			return candidatesFile{}, "", fmt.Errorf("candidates: unexpected classifications payload")
+			return nextCandidateSet{}, fmt.Errorf("candidates: unexpected classifications payload")
 		}
 		set := nextCandidateSet{
 			Ref: fmt.Sprintf("c%d", len(out.Sets)+1), Query: q, CatalogID: receipt.CatalogID,
@@ -152,6 +140,44 @@ func prefetchCandidates(h *headlessSession, cfg *timesheet.Config, day string) (
 				break
 			}
 			set.Options = append(set.Options, nextCandidateOption{ClassificationID: opt.ID, Label: opt.Name, Code: opt.Code})
+		}
+		return set, nil
+	}
+	refs := map[string]string{}
+	skipped := 0
+	for _, id := range ids {
+		q := candidateQuery(blocks[id])
+		if q == "" {
+			continue
+		}
+		if ref, ok := refs[q]; ok {
+			out.Intervals[id] = ref
+			continue
+		}
+		if reads >= maxCandidateQueries {
+			skipped++
+			continue
+		}
+		set, err := read(q)
+		if err != nil {
+			return candidatesFile{}, "", err
+		}
+		if len(set.Options) == 0 {
+			// The search filters classification names, which a work topic
+			// rarely matches, and an empty filtered read proves nothing: offer
+			// the unfiltered catalog instead, read once per day.
+			ref, ok := refs[""]
+			if !ok {
+				if set, err = read(""); err != nil {
+					return candidatesFile{}, "", err
+				}
+				out.Sets = append(out.Sets, set)
+				ref = set.Ref
+				refs[""] = ref
+			}
+			refs[q] = ref
+			out.Intervals[id] = ref
+			continue
 		}
 		out.Sets = append(out.Sets, set)
 		refs[q] = set.Ref

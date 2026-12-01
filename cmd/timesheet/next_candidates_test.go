@@ -213,6 +213,34 @@ func TestCandidatesCapsOptionsAndMarksIncomplete(t *testing.T) {
 	}
 }
 
+func TestCandidatesFallBackToTheUnfilteredCatalogWhenASearchMatchesNothing(t *testing.T) {
+	stub := &stubRemote{entries: map[string][]map[string]any{testDate: {}}, classifications: stubCatalogText, emptySearch: true}
+	cfg := candidatesFixture(t, stub,
+		timedBlock("work-1", "09:00", "10:00", "Build the bridge"),
+		timedBlock("work-2", "11:00", "12:00", "Review the deck"),
+	)
+	if _, _, err := captureOutput(t, func() error {
+		return runClassifications([]string{"--config", cfg, "--date", testDate, "--candidates"})
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := classificationCalls(stub); got != 3 {
+		t.Fatalf("catalog reads = %d, want one search per topic plus one unfiltered read (3)", got)
+	}
+	j := nextDoc(t, "--config", cfg, "--date", testDate).Judgment
+	if j == nil || len(j.Candidates) != 1 {
+		t.Fatalf("judgment = %+v, want the one unfiltered set", j)
+	}
+	if s := j.Candidates[0]; s.Query != "" || len(s.Options) != 2 {
+		t.Fatalf("set = %+v, want the unfiltered catalog's options", s)
+	}
+	for _, b := range j.Blocks {
+		if b.Candidates != j.Candidates[0].Ref {
+			t.Fatalf("block %s names set %q, want %q", b.BlockID, b.Candidates, j.Candidates[0].Ref)
+		}
+	}
+}
+
 func TestClassificationsRejectsQueryWithCandidates(t *testing.T) {
 	cfg := writeTestConfigWithGradion(t, "http://127.0.0.1:1/mcp")
 	err := runClassifications([]string{"--config", cfg, "--query", "x", "--candidates"})

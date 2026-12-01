@@ -10,6 +10,13 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   characters). Each block now carries its own `max_runes`, the prompt version
   is `block_descriptions v2`, and its cache key changes, so cached v1 replies
   are not reused. Clipping a reply per block is unchanged.
+- Classification candidates are no longer always empty (#335). The catalog
+  search matches classification names, so searching with a block's description
+  found nothing; a topic whose search matches nothing now gets the unfiltered
+  catalog, read once per day. `eval export` also leaves out intervals accepted
+  with the configured default classification, as it already did for approved
+  history: the default fills them before the judgment runs, so they never
+  measured the judge.
 
 ## 0.6.1
 

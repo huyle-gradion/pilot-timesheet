@@ -20,6 +20,9 @@ type stubRemote struct {
 	calls                []string
 	classifications      string
 	classificationsError bool
+	// emptySearch makes every filtered read match nothing, as a work-topic
+	// search does against classification names; unfiltered reads still list.
+	emptySearch bool
 }
 
 func (s *stubRemote) setEntries(date string, entries []map[string]any) {
@@ -83,6 +86,10 @@ func (s *stubRemote) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		case "timesheet__get_classifications":
 			if s.classificationsError || s.classifications == "" {
 				result = map[string]any{"isError": true, "content": []any{map[string]any{"type": "text", "text": "catalog unavailable"}}}
+				break
+			}
+			if _, filtered := p.Arguments["search"]; filtered && s.emptySearch {
+				result = map[string]any{"content": []any{map[string]any{"type": "text", "text": "No classifications found."}}}
 				break
 			}
 			result = map[string]any{"content": []any{map[string]any{"type": "text", "text": s.classifications}}}

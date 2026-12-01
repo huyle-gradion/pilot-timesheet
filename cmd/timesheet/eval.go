@@ -179,14 +179,34 @@ func goldenClassifications(cfg *timesheet.Config, date string, confirmed []times
 		return nil, "no catalog candidates are recorded for this ledger (candidates.json is missing or stale), so the judgment cannot be replayed"
 	}
 	picked := boundHistory(cfg.StatePath, date, digest)
-	judged := make(map[string]timesheet.EntryRecord, len(staged))
-	for id, e := range staged {
-		if _, ok := picked[id]; !ok {
-			judged[id] = e
+	defaultID := ""
+	if cfg.Gradion != nil && cfg.Gradion.DefaultClassification != nil {
+		defaultID = cfg.Gradion.DefaultClassification.ClassificationID
+	}
+	truth := map[string]string{}
+	var remote []string
+	for _, iv := range confirmed {
+		if obs := observed[[2]string{date, iv.ID}]; obs != nil && obs.ClassificationID != "" {
+			truth[iv.ID] = obs.ClassificationID
+			remote = append(remote, iv.ID)
+		} else if iv.RemoteClassificationID != "" {
+			truth[iv.ID] = iv.RemoteClassificationID
 		}
 	}
+	// The configured default fills every unselected interval before history
+	// and the judgment run, so an interval accepted with it was never judged.
+	judged := make(map[string]timesheet.EntryRecord, len(staged))
+	for id, e := range staged {
+		if _, ok := picked[id]; ok {
+			continue
+		}
+		if defaultID != "" && truth[id] == defaultID {
+			continue
+		}
+		judged[id] = e
+	}
 	if len(judged) == 0 {
-		return nil, "every staged interval was classified from approved history, so the judge had nothing to pick"
+		return nil, "every staged interval was classified from approved history or the configured default, so the judge had nothing to pick"
 	}
 	blocks := judgmentBlocks(judged)
 	c := &timesheet.GoldenClassifications{Candidates: []timesheet.GoldenCandidateSet{}, Truth: map[string]string{}}
@@ -202,15 +222,14 @@ func goldenClassifications(cfg *timesheet.Config, date string, confirmed []times
 			IntervalID: b.IntervalID, BlockID: b.BlockID, Start: b.Start, End: b.End, Description: b.Description, Candidates: b.Candidates,
 		})
 	}
-	for _, iv := range confirmed {
-		if _, ok := judged[iv.ID]; !ok {
-			continue
+	for id, cls := range truth {
+		if _, ok := judged[id]; ok {
+			c.Truth[id] = cls
 		}
-		if obs := observed[[2]string{date, iv.ID}]; obs != nil && obs.ClassificationID != "" {
-			c.Truth[iv.ID] = obs.ClassificationID
-			c.RemoteTruth = append(c.RemoteTruth, iv.ID)
-		} else if iv.RemoteClassificationID != "" {
-			c.Truth[iv.ID] = iv.RemoteClassificationID
+	}
+	for _, id := range remote {
+		if _, ok := judged[id]; ok {
+			c.RemoteTruth = append(c.RemoteTruth, id)
 		}
 	}
 	if len(c.Truth) == 0 {

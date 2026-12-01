@@ -94,11 +94,15 @@ Both answer files carry the binding the report published, copied verbatim:
   that), caches each catalog in the store as `classifications --query` does,
   and writes `candidates.json` in the day folder bound to the staged ledger's
   `ledger_digest`. A catalog failure fails the step closed and writes nothing.
-  At most 12 distinct topics are read and at most 10 options are kept per
-  topic, so the judgment carries at most 120 options however many intervals the
-  day has; a capped or provider-truncated set says `complete: false`, and
-  intervals beyond the topic bound are named in `judgment.candidates_note`. A
-  ledger edit makes the file stale, and `next` asks for the step again.
+  The search filters classification names, so a topic that matches none falls
+  back to one unfiltered catalog read per day, shared by every such interval;
+  an empty filtered read is never recorded as a set.
+  At most 12 catalog reads are made for distinct topics and at most 10 options
+  are kept per set, so the judgment carries at most 130 options however many
+  intervals the day has; a capped or provider-truncated set says
+  `complete: false`, and intervals beyond the topic bound are named in
+  `judgment.candidates_note`. A ledger edit makes the file stale, and `next`
+  asks for the step again.
 - An absent, malformed or stale binding is re-judged. A stale answer is never
   handed to `record` or `classify`, and `next` emits the `classify` action only
   after the file's `ledger_digest` matches the current staged ledger.
@@ -360,7 +364,9 @@ self-check. The scorer is `timesheet.ScoreGolden`, a pure function the binary's
 own judgments (#241) call in tests.
 
 Schema 2 (#279) records, for the classifications part, the intervals the
-judgment saw (the staged blocks minus those decided from approved history) and
+judgment saw (the staged blocks minus those decided from approved history and
+those accepted with the configured default classification, which fills every
+unselected interval before the judgment runs) and
 the catalog candidate sets from the day's `candidates.json`, each interval
 naming its set. The sets came from live catalog reads when the day was logged,
 so they are recorded rather than re-read: a ledger without bound candidates is
