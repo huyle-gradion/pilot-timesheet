@@ -117,6 +117,23 @@ table.cmp th{padding:0 14px 12px}
 .proof .row{margin-top:16px}
 .proof .chip{font-size:15px;padding:9px 16px;color:var(--foreground);border-color:var(--success);background:var(--diagram-success-bg)}
 .proof .chip b{color:var(--success);font-weight:600}
+.arch{display:grid;grid-template-columns:1fr 44px 1fr 44px 1fr;margin-top:30px;align-items:stretch}
+.arch .col{background:var(--card);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);padding:20px 20px 16px;display:flex;flex-direction:column;gap:8px}
+.arch .ver{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.arch .ttl{font-size:21px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
+.arch .box{border:1px solid var(--input);border-radius:8px;padding:9px 12px;font-size:14px;line-height:1.35;background:var(--popover)}
+.arch .box small{display:block;font-family:var(--mono);font-size:11.5px;color:var(--dim);margin-top:3px}
+.arch .box.you{border-color:var(--primary);background:var(--diagram-primary-bg)}
+.arch .box.judge{border-color:var(--info);background:var(--diagram-info-bg)}
+.arch .box.remote{border-color:var(--chart-2)}
+.arch .box.gone{border-style:dashed;color:var(--dim)}
+.arch .link{font-family:var(--mono);font-size:11px;color:var(--dim);text-align:center}
+.arch .meta{margin-top:auto;padding-top:10px;border-top:1px dashed var(--plum-rule);font-family:var(--mono);font-size:12px;color:var(--muted-foreground)}
+.arch .step{display:grid;place-items:center;color:var(--dim);font-size:22px}
+table.vers td{padding:13px 14px;font-size:16px}
+table.vers td:first-child{font-family:var(--mono);color:var(--primary);white-space:nowrap}
+table.vers td.d{font-family:var(--mono);font-size:13px;color:var(--dim);white-space:nowrap}
+table.vers td.e{font-family:var(--mono);font-size:12.5px;color:var(--dim)}
 .flow{display:grid;grid-template-columns:1fr 36px 1fr 36px 1.25fr 36px 1fr;align-items:stretch;margin-top:40px}
 .flow .step{background:var(--card);border:1px solid var(--border);border-radius:calc(var(--radius) * 1.4);padding:22px 22px 20px}
 .flow .step.you{border-color:var(--primary);background:var(--diagram-primary-bg)}
@@ -242,6 +259,76 @@ table.cmp th{padding:0 14px 12px}
     <svg id="commits" width="1366" height="490" viewBox="0 0 1366 490" style="margin-top:8px"></svg>
   </div>
   <div class="foot"><span>git log --date=short · git for-each-ref refs/tags · the Nov 11 tags are one release batch, not a weekly cadence</span><span>05</span></div>
+</section>
+
+<!-- ARCHITECTURE BY VERSION -->
+<section class="slide" data-title="Architecture by version">
+  <div class="top" data-r><span class="n">02</span><span>At a glance</span><span class="rule"></span></div>
+  <h2 data-r style="--d:.06s">From a server and a plugin <span class="m">to one stateless binary.</span></h2>
+  <div class="arch" data-r style="--d:.14s">
+    <div class="col">
+      <div class="ver">v0.1.0 · Oct 24</div>
+      <div class="ttl">Server + Pi extension</div>
+      <div class="box you">You, inside the Pi TUI</div>
+      <div class="box">Pi extension (TypeScript)<small>launch.mjs · timesheet.ts · transport.ts · view.ts</small></div>
+      <div class="link">⇅ Pi protocol, schema 1</div>
+      <div class="box"><span class="mono">timesheet serve</span><small>long-running Go server · 2 commands</small></div>
+      <div class="box remote">Gradion MCP</div>
+      <div class="meta">Go 13.7k · tests 5.4k · 7 ADRs</div>
+    </div>
+    <div class="step">→</div>
+    <div class="col">
+      <div class="ver">v0.2.0 · Nov 11</div>
+      <div class="ttl">One binary, stateless commands</div>
+      <div class="box you">You, in chat or a terminal</div>
+      <div class="box">Agent skill, one thin front end<small>/timesheet · /submit</small></div>
+      <div class="box"><span class="mono">timesheet log</span> → planner <span class="mono">next</span><small>steps run in-process · native Go tui</small></div>
+      <div class="box judge">Judge verb or agent fallback<small>ADR 0010 · binary-owned judgments</small></div>
+      <div class="box remote">Gradion MCP</div>
+      <div class="box gone">Removed: Pi extension, <span class="mono">serve</span>, protocol</div>
+      <div class="meta">Go 27.5k · tests 25.0k · 23 commands · 10 ADRs</div>
+    </div>
+    <div class="step">→</div>
+    <div class="col">
+      <div class="ver">v0.3.0 → v0.6.0 · Nov 11 – Dec 1</div>
+      <div class="ttl">Same shape, hardened</div>
+      <div class="box">State schema 4: no local project<small>ADR 0012 · overnight carry, ADR 0011</small></div>
+      <div class="box judge">Judge measured and accounted<small>eval golden days · harness token counts</small></div>
+      <div class="box you">Answer questions without an agent<small>timesheet answer · TUI form</small></div>
+      <div class="box">Busy GitHub days summarized, not flagged</div>
+      <div class="box">CI on Linux + macOS</div>
+      <div class="meta">Go 27.4k · tests 29.0k · 24 commands · 12 ADRs</div>
+    </div>
+  </div>
+  <div class="foot"><span>git ls-tree at each tag · cmd/timesheet/main.go command cases · CHANGELOG.md</span><span>06</span></div>
+</section>
+
+<!-- IMPROVEMENTS BY VERSION -->
+<section class="slide" data-title="Improvements by version">
+  <div class="top" data-r><span class="n">02</span><span>At a glance</span><span class="rule"></span></div>
+  <h2 data-r style="--d:.06s">What each release made better.</h2>
+  <div style="display:grid;grid-template-columns:1fr 360px;gap:32px;margin-top:26px">
+    <table class="vers" data-r style="--d:.14s">
+      <thead><tr><th>Release</th><th>Date</th><th>Improvement</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>0.1.0</td><td class="d">Oct 24</td><td>First release: review-first, every remote write needs your exact approval</td><td class="e">legacy CLI and vault retired</td></tr>
+        <tr><td>0.2.0</td><td class="d">Nov 11</td><td>Log a day with one command; chat submit; native terminal UI</td><td class="e">Pi extension and serve removed</td></tr>
+        <tr><td>0.3.0</td><td class="d">Nov 11</td><td>Classification without a local project; overnight carry; judge eval</td><td class="e">schema 4, one-way upgrade</td></tr>
+        <tr><td>0.4.0</td><td class="d">Nov 11</td><td>Calendar feed URL no longer leaks on redirect; answer without an agent</td><td class="e">security #302 · #288</td></tr>
+        <tr><td>0.5.0</td><td class="d">Nov 11</td><td>Exact token counts from the harness; cache kept out of the cap</td><td class="e">#286</td></tr>
+        <tr><td>0.6.0</td><td class="d">Dec 1</td><td>Busy GitHub days stop asking; CI; token history you can trust</td><td class="e">Nov 24 · 26 re-runs · #309 #312</td></tr>
+      </tbody>
+    </table>
+    <div class="panel" data-r style="--d:.22s;padding:22px 24px 12px">
+      <div class="cap">Lines of Go per release</div>
+      <div class="row" style="gap:16px;font-family:var(--mono);font-size:12px;color:var(--dim);margin-top:10px">
+        <span><i style="display:inline-block;width:10px;height:10px;background:var(--muted-foreground);border-radius:2px;margin-right:6px"></i>production</span>
+        <span><i style="display:inline-block;width:10px;height:10px;background:var(--success);border-radius:2px;margin-right:6px"></i>tests</span>
+      </div>
+      <svg id="loc" width="312" height="330" viewBox="0 0 312 330" style="margin-top:8px"></svg>
+    </div>
+  </div>
+  <div class="foot"><span>CHANGELOG.md · git tags · wc -l of Go files at each tag (archive/ excluded)</span><span>07</span></div>
 </section>
 
 <!-- 06 PIPELINE -->
@@ -653,8 +740,25 @@ table.cmp th{padding:0 14px 12px}
     $('tokens').innerHTML=s;
   }
 
+  /* ---------- lines of Go per release ---------- */
+  {
+    const R=[['0.1.0',13664,5424],['0.2.0',27528,25007],['0.3.0',28924,27171],['0.4.0',27237,28187],['0.5.0',27410,28544],['0.6.0',27433,28969]];
+    const W=312,H=330,pl=34,top=24,bot=30,ih=H-top-bot,max=30000,gw=(W-pl)/R.length,bw=gw*.32;
+    const y=v=>top+ih-v/max*ih;
+    let s='';
+    [0,10000,20000,30000].forEach(v=>{ s+=L(pl,y(v),W,y(v),{stroke:C.line,'stroke-dasharray':v?'2 4':''}); s+=T(pl-6,y(v)+4,v?v/1000+'k':'0',{'text-anchor':'end',fill:C.faint,'font-size':10.5}); });
+    R.forEach(([v,p,t],i)=>{
+      const x=pl+i*gw+gw*.14;
+      s+=`<rect class="grow" style="--d:${(.3+i*.06).toFixed(2)}s" x="${x.toFixed(1)}" y="${y(p).toFixed(1)}" width="${bw.toFixed(1)}" height="${(top+ih-y(p)).toFixed(1)}" rx="2" fill="${C.fg2}" opacity=".8"><title>${v}: ${p.toLocaleString('en-US')} production lines</title></rect>`;
+      s+=`<rect class="grow" style="--d:${(.34+i*.06).toFixed(2)}s" x="${(x+bw+2).toFixed(1)}" y="${y(t).toFixed(1)}" width="${bw.toFixed(1)}" height="${(top+ih-y(t)).toFixed(1)}" rx="2" fill="${C.ok}" opacity=".9"><title>${v}: ${t.toLocaleString('en-US')} test lines</title></rect>`;
+      s+=T(x+bw+1,H-bot+18,v,{'text-anchor':'middle',fill:C.faint,'font-size':10.5});
+    });
+    $('loc').innerHTML=s;
+  }
+
   /* ---------- deck runtime ---------- */
   const deck=$('deck'), slides=[...deck.querySelectorAll('.slide')], ct=$('ct'), prog=$('prog');
+  slides.forEach((sl,i)=>{ const n=sl.querySelector('.foot span:last-child'); if(n && /^\d+$/.test(n.textContent.trim())) n.textContent=String(i+1).padStart(2,'0'); });
   let cur=-1;
   function fit(){ const s=Math.min(innerWidth/1600,innerHeight/900)*.98; deck.style.transform=`translate(-50%,-50%) scale(${s})`; }
   addEventListener('resize',fit); fit();
