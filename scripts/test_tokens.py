@@ -335,6 +335,28 @@ class CaptureTests(CaptureFixture):
             [("2026-11-28", "5"), ("2026-11-29", "3")],
         )
 
+    def test_skip_file_removes_a_session_and_its_earlier_rows(self):
+        self.out.write_text(
+            "date,session_id,input_tokens,output_tokens,cache_tokens,total_tokens\n"
+            "2026-10-20,pi:test-run,9,0,0,9\n"
+            "2026-10-20,timesheet-auto:20261020T150000Z,400,40,0,440\n"
+        )
+        self.out.with_suffix(".skip").write_text("# local test runs\n\ntest-run  # omp test\n")
+        self.transcript(self.home / ".pi/agent/sessions/test-run.jsonl", {"input": 5})
+        self.transcript(self.home / ".pi/agent/sessions/real.jsonl", {"input": 2})
+        result = self.capture()
+        self.assertIn("removed 1 row(s) of skipped session(s)", result.stdout)
+        self.assertEqual(
+            sorted(r["session_id"] for r in self.rows()),
+            ["pi:real", "timesheet-auto:20261020T150000Z"],
+        )
+
+    def test_skip_session_flag_accepts_the_row_id(self):
+        self.transcript(self.home / ".pi/agent/sessions/a.jsonl", {"input": 1})
+        self.transcript(self.home / ".pi/agent/sessions/b.jsonl", {"input": 2})
+        self.capture("--skip-session", "pi:a")
+        self.assertEqual([r["session_id"] for r in self.rows()], ["pi:b"])
+
     def test_skill_marker_matches_the_documented_next_do_invocations(self):
         script = ROOT / "scripts" / "tokens.py"
         spec = importlib.util.spec_from_file_location("tokens_under_test", script)

@@ -195,6 +195,17 @@ def pig_session_roots(override: str | None) -> list[Path]:
     return [agent / "sessions", Path.home() / ".config/pig/agent/sessions"]
 
 
+def read_skips(path: Path, extra: list[str]) -> set[str]:
+    """Session ids to leave out: one per line in path (# comments), plus extra."""
+    skipped = set(extra)
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            entry = line.split("#", 1)[0].strip()
+            if entry:
+                skipped.add(entry)
+    return skipped
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--claude-dir", default=str(Path.home() / ".claude"))
@@ -221,7 +232,21 @@ def main() -> int:
         "--rows", choices=("newest", "all", "none"), default="newest",
         help="session-day rows to print: newest (default), all, or none",
     )
+    parser.add_argument(
+        "--skip-session", action="append", default=[], metavar="ID",
+        help="leave out a session: transcript name or <runtime>:<name>; repeatable",
+    )
+    parser.add_argument(
+        "--skip-file",
+        help="file of session ids to leave out on every run "
+        "(default: tokens.skip beside --out)",
+    )
     args = parser.parse_args()
+    out_path = Path(args.out)
+    skipped = read_skips(
+        Path(args.skip_file) if args.skip_file else out_path.with_suffix(".skip"),
+        args.skip_session,
+    )
     sources = [
         ("claude", Path(args.claude_dir) / "projects"),
         ("pi", Path(args.pi_dir)),
@@ -237,7 +262,6 @@ def main() -> int:
     for runtime, root in sources:
         for path in sorted(root.glob("**/*.jsonl")):
             transcripts.setdefault(path.resolve(), (path, set()))[1].add(runtime)
-    out_path = Path(args.out)
     rows: dict[tuple[str, str], TokenRow] = {}
     if out_path.exists():
         with out_path.open(newline="", encoding="utf-8") as stream:
@@ -250,23 +274,28 @@ def main() -> int:
                     cache_tokens=row["cache_tokens"],
                     total_tokens=row["total_tokens"],
                 )
-    captured = 0
+    captured = removed = 0
     for path, runtimes in transcripts.values():
         runtime = (
             "+".join(sorted(runtimes)) + "-shared"
             if len(runtimes) > 1
             else next(iter(runtimes))
         )
-        try:
-            days = scan_session(path)
-        except OSError:
-            print("tokens.py: unreadable transcript skipped", file=sys.stderr)
-            continue
         shared = f"pi+pig-shared:{path.stem}"
         if runtimes <= {"pi", "pig"} and any(key[1] == shared for key in rows):
             runtime = "pi+pig-shared"
         session_id = f"{runtime}:{path.stem}"
         own = {f"{producer}:{path.stem}" for producer in runtimes} | {session_id}
+        if path.stem in skipped or own & skipped:
+            for key in [key for key in rows if key[1] in own]:
+                del rows[key]
+                removed += 1
+            continue
+        try:
+            days = scan_session(path)
+        except OSError:
+            print("tokens.py: unreadable transcript skipped", file=sys.stderr)
+            continue
         for key in [key for key in rows if key[1] in own]:
             del rows[key]
         for day, values in days.items():
@@ -279,7 +308,7 @@ def main() -> int:
                 total_tokens=str(sum(values)),
             )
             captured += 1
-    if not captured:
+    if not captured and not removed:
         print("tokens.py: usage unavailable; no matching sessions with valid usage")
         return 0
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -297,6 +326,8 @@ def main() -> int:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
     print(f"tokens.py: refreshed {captured} observed session-day row(s) in {out_path}")
+    if removed:
+        print(f"tokens.py: removed {removed} row(s) of skipped session(s)")
     ordered = [rows[key] for key in sorted(rows)]
     if args.rows == "newest":
         ordered = ordered[-1:]
