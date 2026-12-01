@@ -2,6 +2,15 @@
 
 Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file starts the documented implementation release line; it does not retroactively assign versions to historical commits.
 
+## Unreleased
+
+- The descriptions judgment gives each block its own prose limit (#287). The
+  prompt sent one limit, the smallest of all blocks, so one block with a long
+  pull-request list shrank every other block's description budget (down to 60
+  characters). Each block now carries its own `max_runes`, the prompt version
+  is `block_descriptions v2`, and its cache key changes, so cached v1 replies
+  are not reused. Clipping a reply per block is unchanged.
+
 ## 0.6.1
 
 - `init` stages each file under a unique random temporary name (#330). Two
