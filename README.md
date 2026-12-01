@@ -207,6 +207,11 @@ counts only the user turns that run the timesheet binary, not the rest of the
 session, credits each turn to the day it logged (its `--date`, else the day it
 ran), and keeps the rows the binary wrote.
 
+To leave a session out (a test run, an unrelated agent session), list its
+transcript name or `<runtime>:<name>` row id in `benchmarks/tokens.skip`, one
+per line (git-ignored), or pass `--skip-session <id>`; its rows are removed on
+the next import.
+
 A judge call is retried at most once. A reply that does not validate is sent
 back with a one-line note of what was wrong. A transient backend failure
 (timeout, HTTP 429 or 5xx) is sent again unchanged after a second, or after

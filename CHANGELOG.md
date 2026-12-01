@@ -41,6 +41,11 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   2026-11-27. A turn's explicit `--date` (or `--date=`) decides; a turn that
   logs several dates splits its tokens evenly, with totals unchanged; a turn
   without a valid date keeps the day it ran.
+- `scripts/tokens.py` can leave sessions out (#322). List a transcript name or
+  `<runtime>:<name>` row id in `benchmarks/tokens.skip` (one per line, `#`
+  comments, git-ignored, read on every run), or pass `--skip-session <id>`
+  (repeatable; `--skip-file` picks another file). A skipped session's earlier
+  rows are removed; rows the binary wrote are never touched.
 
 ## 0.5.0
 
