@@ -45,7 +45,8 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   `<runtime>:<name>` row id in `benchmarks/tokens.skip` (one per line, `#`
   comments, git-ignored, read on every run), or pass `--skip-session <id>`
   (repeatable; `--skip-file` picks another file). A skipped session's earlier
-  rows are removed; rows the binary wrote are never touched.
+  rows are removed, even when its transcript is no longer on this machine
+  (#324); rows the binary wrote are never touched.
 
 ## 0.5.0
 
