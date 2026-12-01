@@ -140,10 +140,15 @@ the configured judge (ADR 0010), so the agent only relays and reports:
 - `stopped`: a real blocker, reported verbatim.
 
 Without a `judge` section, `log` stops at each judgment and the agent answers
-it itself (`.agents/skills/timesheet/fallback.md`). Answering with the judge is
-not yet the recommended default: it waits until the judge meets the owner's
-golden-day eval threshold (`timesheet eval`, #242). The native TUI below is the keyboard-first
-alternative over the same loop.
+it itself (`.agents/skills/timesheet/fallback.md`). With a configured default
+classification, answering with the judge is the recommended default: the
+descriptions judgment met the golden-day eval threshold (`timesheet eval`,
+#271) on 13 saved days with Claude Haiku 5.5 through pi, with coverage 1.0,
+similarity 0.53–0.57 against a 0.5 bar, and at most about 2,200 estimated
+tokens a day against the 10,000 cap. The classification judgment is not yet
+measured, because the configured default answers every interval before it
+runs. The native TUI below is the keyboard-first alternative over the same
+loop.
 
 With no flags, config resolution is explicit `--config` → `./timesheet.json` in
 the current directory → `~/.timesheet/config.json`, and `--env-file` defaults
@@ -413,7 +418,7 @@ Last reviewed 2026-12-01.
 | Native macOS migration and TUI lifecycle (confirm/save/cancel, restart, reload, shutdown, lock release) | Verified | Owner-supplied Darwin runner result |
 | Real Gradion submission with a live account | Verified | 16 days submitted from macOS, 2026-10-20 to 2026-11-30: 89 writes confirmed by read-back; 2 uncertain writes resolved as not applied, then resubmitted ([#313](https://github.com/huyle-gradion/pilot-timesheet/issues/313)) |
 | Incomplete-source acknowledgement from chat | Verified | 2026-11-14 and 2026-11-15 asked to acknowledge an incomplete GitHub source; the owner answered from chat |
-| Judge as the recommended way to answer judgments | Not verified | [#271](https://github.com/huyle-gradion/pilot-timesheet/issues/271) |
+| Judge as the recommended way to answer judgments | Verified for descriptions | Golden-day eval, 13 days, Claude Haiku 5.5 through pi: coverage 1.0, similarity 0.53–0.57 (bar 0.5), ≤ 2,202 estimated tokens a day. The classification judgment is not measured: the configured default answers it first ([#271](https://github.com/huyle-gradion/pilot-timesheet/issues/271)) |
 | `durability_uncertain` TUI behavior | Partly verified | Source review and backend tests; no TUI fault injection |
 
 Local logging needs no model request. A remote submission always needs an exact
