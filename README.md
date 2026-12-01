@@ -30,9 +30,9 @@ Contributions are welcome: see [Contributing](#contributing), and the
 and [`help wanted`](https://github.com/huyle-gradion/pilot-timesheet/labels/help%20wanted)
 queues for a starting point.
 
-Application version: **`0.6.0`** (released as
-[`v0.6.0`](https://github.com/huyle-gradion/pilot-timesheet/releases/tag/v0.6.0);
-the previous release is `0.5.0`). State schema `4`.
+Application version: **`0.6.1`** (released as
+[`v0.6.1`](https://github.com/huyle-gradion/pilot-timesheet/releases/tag/v0.6.1);
+the previous release is `0.6.0`). State schema `4`.
 
 ## Quickstart
 

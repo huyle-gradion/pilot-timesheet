@@ -2,7 +2,7 @@
 
 Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file starts the documented implementation release line; it does not retroactively assign versions to historical commits.
 
-## Unreleased
+## 0.6.1
 
 - `init` stages each file under a unique random temporary name (#330). Two
   runs in one process could pick the same `<pid>-<nanoseconds>` name on
