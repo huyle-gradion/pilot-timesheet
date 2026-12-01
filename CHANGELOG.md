@@ -2,7 +2,7 @@
 
 Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file starts the documented implementation release line; it does not retroactively assign versions to historical commits.
 
-## Unreleased
+## 0.6.0
 
 - A busy GitHub topic no longer marks the source `incomplete` (#309). When a
   topic has more than the 50 items the draft lists and every extra item is
