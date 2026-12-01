@@ -36,9 +36,11 @@ class CaptureFixture(unittest.TestCase):
         self,
         path,
         usage,
-        marker="/a path/bin/timesheet next --date 2026-10-20",
+        marker=None,
         stamp="2026-10-20T09:00:00Z",
     ):
+        if marker is None:
+            marker = f"/a path/bin/timesheet next --date {stamp[:10]}"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(
             json.dumps(
@@ -299,6 +301,38 @@ class CaptureTests(CaptureFixture):
         self.assertEqual(
             [(r["date"], r["total_tokens"]) for r in self.rows()],
             [("2026-10-20", "4")],
+        )
+
+    def test_a_turn_is_credited_to_the_days_it_logged_split_evenly(self):
+        self.write_records(self.home / ".pi/agent/sessions/batch.jsonl", [
+            {"message": {"role": "user", "content": "log the past days"}},
+            self.call("timesheet log --date 2026-11-17"),
+            self.call("timesheet log --date=2026-11-19"),
+            self.usage({"input": 7, "output": 3, "cacheRead": 1}, "2026-11-29T11:00:00Z"),
+        ])
+        self.capture()
+        self.assertEqual(
+            [(r["date"], r["input_tokens"], r["output_tokens"], r["cache_tokens"])
+             for r in self.rows()],
+            [("2026-11-17", "4", "2", "1"), ("2026-11-19", "3", "1", "0")],
+        )
+
+    def test_turns_without_a_valid_date_keep_the_session_day(self):
+        self.write_records(self.home / ".pi/agent/sessions/mixed.jsonl", [
+            {"message": {"role": "user", "content": "log yesterday"}},
+            self.call("timesheet log --date 2026-11-28"),
+            self.usage({"input": 5}, "2026-11-29T09:00:00Z"),
+            {"message": {"role": "user", "content": "log today"}},
+            self.call("timesheet log"),
+            self.usage({"input": 2}, "2026-11-29T10:00:00Z"),
+            {"message": {"role": "user", "content": "typo"}},
+            self.call("timesheet log --date 2026-13-40"),
+            self.usage({"input": 1}, "2026-11-29T11:00:00Z"),
+        ])
+        self.capture()
+        self.assertEqual(
+            [(r["date"], r["total_tokens"]) for r in self.rows()],
+            [("2026-11-28", "5"), ("2026-11-29", "3")],
         )
 
     def test_skill_marker_matches_the_documented_next_do_invocations(self):

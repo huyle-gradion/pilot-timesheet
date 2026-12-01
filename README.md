@@ -204,7 +204,8 @@ day folder, and `judge.tokens_csv` appends one row per run to a local
 longer scrapes agent session stores. `scripts/tokens.py` stays only to import
 usage from historical Claude, pi, pig and omp sessions into the same file. It
 counts only the user turns that run the timesheet binary, not the rest of the
-session, and it keeps the rows the binary wrote.
+session, credits each turn to the day it logged (its `--date`, else the day it
+ran), and keeps the rows the binary wrote.
 
 A judge call is retried at most once. A reply that does not validate is sent
 back with a one-line note of what was wrong. A transient backend failure
