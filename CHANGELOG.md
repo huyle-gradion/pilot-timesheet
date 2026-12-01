@@ -2,7 +2,7 @@
 
 Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file starts the documented implementation release line; it does not retroactively assign versions to historical commits.
 
-## Unreleased
+## 0.7.0
 
 - The descriptions judgment gives each block its own prose limit (#287). The
   prompt sent one limit, the smallest of all blocks, so one block with a long
@@ -17,6 +17,11 @@ Versioning follows [Semantic Versioning 2.0.0](https://semver.org/). This file s
   with the configured default classification, as it already did for approved
   history: the default fills them before the judgment runs, so they never
   measured the judge.
+- With a configured default classification, the README now recommends
+  answering judgments with the judge (#271): the descriptions judgment met the
+  golden-day eval threshold on 13 saved days (coverage 1.0, similarity
+  0.53–0.57 against 0.5, at most about 2,200 estimated tokens a day). The
+  classification judgment is not measured, because the default answers first.
 
 ## 0.6.1
 

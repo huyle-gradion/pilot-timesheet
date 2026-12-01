@@ -1,7 +1,7 @@
-# Pilot Timesheet interface (`0.6.1`)
+# Pilot Timesheet interface (`0.7.0`)
 
-Application version: `0.6.1` (released as `v0.6.1`; the previous release is
-`0.6.0`).
+Application version: `0.7.0` (released as `v0.7.0`; the previous release is
+`0.6.1`).
 State schema: `4`.
 
 This document is the public interface for the current release. The
